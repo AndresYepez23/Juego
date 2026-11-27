@@ -75,14 +75,20 @@ canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0
 .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; color: #ddd0ee; font-size: .8rem; }
 kbd { display: inline-block; font: 800 .71rem ui-monospace, monospace; border: 1px solid #9a7eb869; border-radius: 5px; background: #2d2345; padding: 4px; color: #fbf1ff; }
 .touch { display: none; justify-content: space-between; align-items: flex-end; padding-inline: 5px; gap: 8px; }
-.touch button { touch-action: none; user-select: none; min-width: 43px; min-height: 43px; padding-inline: 7px; }
+.touch, .touch button { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.touch button { min-width: 43px; min-height: 43px; padding-inline: 7px; }
 .pad { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
 .pad button:first-child { grid-column: 2; }
 .pad button:nth-child(2) { grid-column: 1; }
 .actions { display: flex; gap: 5px; }
 .actions button:last-child { background: #533167; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (pointer: coarse), (max-width: 700px) {
+@media (any-pointer: coarse), (max-width: 700px) {
+  html.in-match, html.in-match body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+  }
   .touch { display: flex; }
   .keys { display: none; }
   .shell { width: calc(100% - 16px); padding-top: 10px; }
@@ -95,7 +101,10 @@ kbd { display: inline-block; font: 800 .71rem ui-monospace, monospace; border: 1
   .mast { margin-bottom: 8px; }
   #sound { font-size: 10px; }
 }
-@media (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+@media (max-height: 550px) and (orientation: portrait) and (max-width: 700px) {
+  .in-match .stage::before { padding-top: min(50%, max(100px, calc(100svh - 290px))); }
+}
+@media (max-height: 520px) and (orientation: landscape) and (any-pointer: coarse) {
   .shell { width: min(720px, calc(100% - 154px)); padding-block: 5px; }
   .stage:not(:has(.overlay:not([hidden])))::before { padding-top: min(50%, calc(100svh - 135px)); }
   .stage:has(.overlay:not([hidden])) { min-height: 240px; }

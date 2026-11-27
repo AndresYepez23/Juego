@@ -10,6 +10,7 @@ const defaultRoster = ['cat', 'monkey'];
 const W = 720, H = 360;
 const protocol = 'juego.v1';
 const codePattern = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/;
+const touchLayout = matchMedia('(any-pointer: coarse), (max-width: 700px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const invitation = new URL(location.href).searchParams.get('sala')?.toUpperCase();
 const seatRows = [0, 1].map(i => {
@@ -112,6 +113,14 @@ window.addEventListener('keydown', event => {
 window.addEventListener('keyup', event => {
   if (heldKeys.delete(event.code)) controls();
 });
+// Suppress native touch scrolling during a match, including drags off the controls.
+document.addEventListener('touchmove', event => {
+  if (touchLayout.matches && document.documentElement.classList.contains('in-match') && event.cancelable) {
+    event.preventDefault();
+  }
+}, { passive: false });
+
+const pad = document.querySelector('.pad');
 for (const button of document.querySelectorAll('[data-control]')) {
   button.addEventListener('pointerdown', event => {
     event.preventDefault();
@@ -121,6 +130,14 @@ for (const button of document.querySelectorAll('[data-control]')) {
     if (control === 'fire' || control === 'power') pulses.set(control, performance.now() + 100);
     controls();
   });
+  if (pad.contains(button)) button.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'touch' || !pointers.has(event.pointerId)) return;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-control]');
+    if (target && pad.contains(target) && pointers.get(event.pointerId) !== target.dataset.control) {
+      pointers.set(event.pointerId, target.dataset.control);
+      controls();
+    }
+  });
   const release = event => { if (pointers.delete(event.pointerId)) controls(); };
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, release);
 }
@@ -128,7 +145,13 @@ for (const button of document.querySelectorAll('[data-control]')) {
 function renderUI() {
   const game = packet?.game;
   const finished = game?.phase === 'result';
-  $('overlay').hidden = Boolean(game && !finished);
+  const inMatch = Boolean(game && !finished);
+  const root = document.documentElement;
+  if (inMatch !== root.classList.contains('in-match')) {
+    root.classList.toggle('in-match', inMatch);
+    if (inMatch && touchLayout.matches) window.scrollTo(0, 0);
+  }
+  $('overlay').hidden = inMatch;
   $('menu').hidden = Boolean(room);
   $('lobby').hidden = !room || Boolean(game);
   $('result').hidden = !finished;
