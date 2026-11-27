@@ -61,12 +61,14 @@
     </div>
     <div class="meters">
       <div class="pink"><span>ESPECIAL P1</span><progress id="energy0" max="100" value="0" aria-label="Energía especial de Player 1"></progress></div>
-      <output id="connection" class="connection">VS ONLINE</output>
+      <div class="meter-center">
+        <output id="connection" class="connection">VS ONLINE</output>
+        <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Mover</span><span><kbd>ESPACIO</kbd> Ataque</span><span><kbd>E</kbd> Especial</span></div>
+      </div>
       <div class="blue"><span>ESPECIAL P2</span><progress id="energy1" max="100" value="0" aria-label="Energía especial de Player 2"></progress></div>
     </div>
   </div>
   <footer class="controls">
-    <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Mover</span><span><kbd>ESPACIO</kbd> Ataque</span><span><kbd>E</kbd> Especial</span></div>
     <div class="touch" id="touch" hidden>
       <div class="pad" aria-label="Movimiento táctil">
         <button data-control="up" aria-label="Arriba">↑</button><button data-control="left" aria-label="Izquierda">←</button><button data-control="down" aria-label="Abajo">↓</button><button data-control="right" aria-label="Derecha">→</button>

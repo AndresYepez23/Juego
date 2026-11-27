@@ -1,7 +1,6 @@
 const $ = id => document.getElementById(id);
 const canvas = $('arena');
 const ctx = canvas.getContext('2d');
-const stage = canvas.parentElement;
 const characters = {
   cat: { name: 'Gatita', image: new Image(), src: 'assets/gatita.svg', color: '#ff76cc' },
   monkey: { name: 'Miquito', image: new Image(), src: 'assets/miquito.svg', color: '#64cfff' }
@@ -159,7 +158,7 @@ function renderUI() {
   $('overlay').hidden = inMatch;
   if (inMatch && game) {
     const pan = 3 * Math.sin(game.tick / 520);
-    stage.style.setProperty('--arena-pan', pan.toFixed(2) + '%');
+    document.body.style.setProperty('--arena-pan', pan.toFixed(2) + '%');
   }
   $('menu').hidden = Boolean(room);
   $('lobby').hidden = !room || Boolean(game);
