@@ -439,7 +439,6 @@ function drawFighter(p, character, i, direction, now, winner) {
     ctx.restore();
   }
 }
-const desktopArena = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 701px)');
 let arenaAspect = W / H;
 new ResizeObserver(([entry]) => {
   const { width, height } = entry.contentRect;
@@ -447,11 +446,12 @@ new ResizeObserver(([entry]) => {
 }).observe(canvas);
 
 function drawFrame(now) {
-  // Spread world positions across the wide stage while keeping drawn shapes proportional.
-  const viewWidth = desktopArena.matches ? H * arenaAspect : W;
-  const horizontal = viewWidth / W;
-  ctx.setTransform(canvas.width / viewWidth, 0, 0, canvas.height / H, 0, 0);
-  ctx.clearRect(0, 0, viewWidth, H);
+  // Map the full world to the viewport while keeping sprites and effects proportional.
+  const viewWidth = Math.max(W, H * arenaAspect);
+  const viewHeight = viewWidth / arenaAspect;
+  const horizontal = viewWidth / W, vertical = viewHeight / H;
+  ctx.setTransform(canvas.width / viewWidth, 0, 0, canvas.height / viewHeight, 0, 0);
+  ctx.clearRect(0, 0, viewWidth, viewHeight);
   const game = packet?.game;
   const rosterNow = roster();
   const preview = [{ x: 130, y: 267, hp: 5 }, { x: 590, y: 267, hp: 5 }];
@@ -459,22 +459,23 @@ function drawFrame(now) {
   const fighters = (game?.fighters ?? preview).map((p, i) => {
     const last = previous?.fighters[i];
     return { ...p, x: (last ? last.x + (p.x - last.x) * alpha : p.x) * horizontal,
-      y: last ? last.y + (p.y - last.y) * alpha : p.y };
+      y: (last ? last.y + (p.y - last.y) * alpha : p.y) * vertical };
   });
   if (!reduced.matches) for (let i = 0; i < 13; i++) {
     const x = (i * 103 + now * .012) % W, y = (96 + i * 73 - now * .009 % 350 + 360) % H;
-    ellipse(x * horizontal, y, 1.15, 1.15, '#fff4ffaa');
+    ellipse(x * horizontal, y * vertical, 1.15, 1.15, '#fff4ffaa');
   }
   if (game?.maxHp) {
     const offset = game.tick * .58;
     ctx.fillStyle = '#c6ebff52';
     for (let i = 0; i < 10; i++) {
       const x = (i * 80 + offset) % 800 - 40;
-      ctx.fillRect(x * horizontal, 351, 44 * horizontal, 2);
+      ctx.fillRect(x * horizontal, 351 * vertical, 44 * horizontal, 2);
     }
   }
   for (const obstacle of game?.obstacles ?? []) {
-    const { y, r } = obstacle;
+    const { r } = obstacle;
+    const y = obstacle.y * vertical;
     const x = obstacle.x * horizontal;
     ellipse(x, y + 4, r + 7, 7, '#29163b77');
     ctx.fillStyle = '#35304f';
@@ -486,8 +487,8 @@ function drawFrame(now) {
     ctx.fillRect(x - r + 5, y - 17, r * 2 - 10, 4);
   }
   for (const drop of game?.drops ?? []) {
-    const y = drop.y - (reduced.matches ? 13 : 13 + Math.sin(now / 160) * 3);
-    ellipse(drop.x * horizontal, drop.y + 6, 14, 4, '#3b24536b');
+    const y = drop.y * vertical - (reduced.matches ? 13 : 13 + Math.sin(now / 160) * 3);
+    ellipse(drop.x * horizontal, drop.y * vertical + 6, 14, 4, '#3b24536b');
     ctx.save();
     ctx.shadowColor = drop.heal ? '#ff82b9' : '#ffdc6d';
     ctx.shadowBlur = 14;
@@ -499,8 +500,8 @@ function drawFrame(now) {
     const x = shot.x - shot.vx * (1 - alpha) * 1.7, y = shot.y - shot.vy * (1 - alpha) * 1.7;
     const color = characters[rosterNow[shot.owner]].color;
     ctx.save();
-    ctx.translate(x * horizontal, y - 30);
-    ctx.rotate(Math.atan2(shot.vy, shot.vx * horizontal));
+    ctx.translate(x * horizontal, y * vertical - 30);
+    ctx.rotate(Math.atan2(shot.vy * vertical, shot.vx * horizontal));
     ctx.shadowColor = color;
     ctx.shadowBlur = 14;
     if (shot.special) {
