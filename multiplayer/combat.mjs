@@ -1,5 +1,6 @@
 export const W = 720, H = 360, STEP = 1 / 30, ROUND = 100;
 export const MAX_HP = 100;
+const BEAM_TURN_PER_TICK = .09;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const idle = () => ({ x: 0, y: 0, fire: false, power: false });
@@ -85,9 +86,19 @@ export function advance(game, inputs, pick = game.pick ?? 'cat') {
 
   // Evaluate both sides in the same tick, including simultaneous knockouts.
   game.shots = game.shots.filter(shot => {
+    const target = game.fighters[1 - shot.owner];
+    if (shot.special) {
+      const heading = Math.atan2(shot.vy, shot.vx);
+      const aim = Math.atan2(target.y - shot.y, target.x - shot.x);
+      const delta = aim - heading;
+      const shortestTurn = Math.atan2(Math.sin(delta), Math.cos(delta));
+      const angle = heading + clamp(shortestTurn, -BEAM_TURN_PER_TICK, BEAM_TURN_PER_TICK);
+      const speed = Math.hypot(shot.vx, shot.vy);
+      shot.vx = Math.cos(angle) * speed;
+      shot.vy = Math.sin(angle) * speed;
+    }
     shot.x += shot.vx;
     shot.y += shot.vy;
-    const target = game.fighters[1 - shot.owner];
     if (!shot.special && game.obstacles.some(o => distance(shot, o) < o.r)) return false;
     if (distance(shot, target) < (shot.special ? 34 : 21) && !target.inv) {
       target.damage = Math.min(target.hp, shot.special ? 30 : 8);
