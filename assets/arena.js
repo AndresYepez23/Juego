@@ -11,7 +11,6 @@ const defaultRoster = ['cat', 'monkey'];
 const W = 720, H = 360;
 const protocol = 'juego.v1';
 const codePattern = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/;
-const touchLayout = matchMedia('(any-pointer: coarse), (max-width: 700px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const invitation = new URL(location.href).searchParams.get('sala')?.toUpperCase();
 const seatRows = [0, 1].map(i => {
@@ -115,11 +114,15 @@ window.addEventListener('keydown', event => {
 window.addEventListener('keyup', event => {
   if (heldKeys.delete(event.code)) controls();
 });
-// Suppress native touch scrolling during a match, including drags off the controls.
-document.addEventListener('touchmove', event => {
-  if (touchLayout.matches && document.documentElement.classList.contains('in-match') && event.cancelable) {
-    event.preventDefault();
-  }
+// iOS can apply native zoom on touchend or gesture events even with pointer capture.
+function preventGameGesture(event) {
+  if (event.cancelable && document.documentElement.classList.contains('in-match')) event.preventDefault();
+}
+for (const type of ['touchmove', 'gesturestart', 'gesturechange']) {
+  document.addEventListener(type, preventGameGesture, { passive: false });
+}
+document.addEventListener('touchend', event => {
+  if (event.target.closest?.('.stage, #touch')) preventGameGesture(event);
 }, { passive: false });
 
 const pad = document.querySelector('.pad');
@@ -151,7 +154,7 @@ function renderUI() {
   const root = document.documentElement;
   if (inMatch !== root.classList.contains('in-match')) {
     root.classList.toggle('in-match', inMatch);
-    if (inMatch && touchLayout.matches) window.scrollTo(0, 0);
+    if (inMatch) window.scrollTo(0, 0);
   }
   $('overlay').hidden = inMatch;
   if (inMatch && game) {
