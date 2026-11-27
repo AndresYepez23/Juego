@@ -1,0 +1,39 @@
+GATITOS VS MIQUITOS — ENTREGA PARA CONTINUAR EN OTRA IA
+
+ARCHIVO PRINCIPAL: gatitos_vs_miquitos_actualizado.html
+Es un juego HTML autónomo. Abrirlo directamente en Chrome/Edge; no requiere servidor ni librerías externas.
+
+CORRECCIÓN URGENTE YA APLICADA
+- El juego quedaba congelado desde el inicio por un error JavaScript: se llamaba a $('catPreview') antes de declarar la función $. Se movió la declaración al inicio del bloque y se comprobó la sintaxis JavaScript con Node.
+- Se añadió respaldo visual de gatito si la imagen tarda o falla.
+- Se declaró explícitamente la colección de corazones y se protegió el bucle de animación al reiniciar.
+- Se limpian las teclas pulsadas cuando la ventana pierde el foco.
+
+LO QUE YA TIENE
+- Pantalla inicial para elegir controlar a la gatita (María) o al miquito (jugador); el otro personaje es la IA rival.
+- Juego de un jugador, movimiento con WASD/flechas, botones táctiles y ataque PFFFF con sonido sintetizado.
+- Gatita incrustada como imagen Base64 dentro del HTML; no depende de un archivo de imagen externo.
+- Miquito dibujado en pixel art por código.
+- 5 vidas, corazones coleccionables para recuperar vida, papitas y combo de papitas con helado.
+- Frases internas: mmya, ahya, ehok, “¿Fuiste tú?”, “Yo no fui”, etc.
+- Reinicio/revancha y cambio de personaje al terminar.
+
+PENDIENTES IMPORTANTES PARA LA SIGUIENTE IA
+1. Ejecutar el HTML en un navegador real y probar todo el flujo: menú -> elegir personaje -> iniciar -> mover -> atacar -> recibir daño -> recoger objetos -> ganar/perder -> revancha.
+2. Verificar visualmente la imagen de María/gatita. Si el usuario vuelve a adjuntar su referencia, ajustar el sprite para que se parezca más y mantener tamaño equilibrado con el miquito.
+3. Si el usuario adjunta el efecto PFFFF en MP3/WAV, integrarlo como audio local incrustado o explicar cómo colocarlo junto al HTML. Actualmente hay un sonido sintetizado de respaldo.
+4. Pulir la IA rival y balancear dificultad, colisiones y controles táctiles. Probar también en móvil y escritorio.
+5. Mantenerlo en un solo HTML portable si es posible; si se separan assets, entregar todos los archivos juntos y explicar cómo abrirlos.
+6. No afirmar que algo está probado si no se ejecutó realmente en navegador.
+
+DIRECCIÓN CREATIVA
+- Título: “Gatitos vs Miquitos”.
+- María es la gatita; el usuario es el miquito. El jugador puede escoger cuál controlar; el otro es rival IA.
+- Estética cute/pixel art, rosa, humor absurdo y bromas internas. Personajes de tamaño visual equilibrado.
+- Mantener frases exactamente: “mmya”, “ahya”, “ehok”. No usar la palabra “ovillos”.
+- Recoger corazones ayuda a sobrevivir; ambos personajes pueden recogerlos.
+- Papitas y combo papitas con helado como objetos especiales.
+- El PFFFF debe tener sonido real cuando se facilite el archivo.
+
+INSTRUCCIÓN SUGERIDA PARA LA OTRA IA
+“Continúa este proyecto a partir del HTML adjunto. Primero inspecciona y ejecuta el juego, encuentra errores de runtime y corrígelos antes de rediseñar. Conserva todas las características y bromas indicadas en este documento. No reemplaces el juego por una demo genérica. Devuélveme un HTML final funcional y portable, y explícame qué pruebas realizaste y cuáles no.”
