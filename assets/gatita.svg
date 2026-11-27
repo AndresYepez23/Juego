@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+<defs><linearGradient id="f" x2=".2" y2="1"><stop stop-color="#fff9fa"/><stop offset="1" stop-color="#f2b8d8"/></linearGradient><linearGradient id="s" x2=".3" y2="1"><stop stop-color="#f994cf"/><stop offset="1" stop-color="#9c4ac8"/></linearGradient><linearGradient id="e" x2="0" y2="1"><stop stop-color="#6a287d"/><stop offset="1" stop-color="#fb8dcf"/></linearGradient></defs>
+<g stroke="#432653" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M74 172c-39 10-64-8-51-38 4-9 17-5 15 5-4 19 19 21 36 12" fill="url(#f)"/>
+<path d="M69 153q41-28 78 0l9 34q-36 14-97 0Z" fill="url(#s)"/>
+<path d="M78 175q18 4 17 22-1 10-26 8-18-1-17-14 2-12 26-16Zm56 0q-18 4-17 22 1 10 26 8 18-1 17-14-2-12-26-16Z" fill="url(#f)"/>
+<path d="M76 145q-20-10-32 9-11 16 9 21 17 5 28-15m61-15q20-10 32 9 11 16-9 21-17 5-28-15" fill="url(#f)"/>
+<path d="M87 153l20 15 22-15-9 28H96Z" fill="#fce3f4"/><path d="m108 161 8 8-8 8-8-8Z" fill="#ffdb7b" stroke-width="2.5"/>
+<path d="M47 83Q29 38 41 17 50 8 85 42q23-9 51 0 34-36 45-23 8 12-8 61 13 15 11 39-2 38-73 39-71-1-75-37-4-23 11-38Z" fill="url(#f)"/>
+<path d="M50 31 73 53 56 66Zm122 0-23 22 18 13Z" fill="#f697bc" stroke-width="2.5"/>
+<path d="M44 111q11 25 36 24m97-24q-11 25-36 24" fill="none" stroke="#ffeef6" stroke-width="7"/>
+<path d="M78 54q23-15 49-7l-12 9 19 3q-27 17-48 8" fill="#fff9fa" stroke-width="3"/>
+<path d="M152 52q14-19 24-10l-2 16 18 10q0 13-24 12l-11-14-21 2q-9-7 4-21Z" fill="url(#s)" stroke-width="3"/><circle cx="160" cy="61" r="6" fill="#fff3be" stroke-width="2"/>
+<path d="M64 91q12-15 26 0m40 0q13-15 26 0" fill="none"/>
+<ellipse cx="78" cy="104" rx="12" ry="17" fill="url(#e)" stroke-width="3"/><ellipse cx="142" cy="104" rx="12" ry="17" fill="url(#e)" stroke-width="3"/>
+<path d="M103 116q7-4 14 0-1 7-7 7-6 0-7-7Z" fill="#ce638f" stroke-width="2"/><path d="M96 128q7 8 14-1 7 9 14 1" fill="none" stroke-width="3"/>
+<path d="m47 117-11-4m13 12-13 2m137-10 11-4m-13 12 13 2" fill="none" stroke-width="2.5"/>
+</g><g fill="#fff"><circle cx="75" cy="98" r="4.5"/><circle cx="139" cy="98" r="4.5"/><circle cx="82" cy="111" r="2.3"/><circle cx="146" cy="111" r="2.3"/></g><g fill="#ee76ad" opacity=".48"><ellipse cx="59" cy="120" rx="9" ry="4"/><ellipse cx="161" cy="120" rx="9" ry="4"/></g></svg>

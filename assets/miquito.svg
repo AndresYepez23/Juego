@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+<defs><linearGradient id="f" x2=".2" y2="1"><stop stop-color="#bc7e77"/><stop offset="1" stop-color="#77475c"/></linearGradient><linearGradient id="s" x2=".3" y2="1"><stop stop-color="#a4ebff"/><stop offset="1" stop-color="#5075dc"/></linearGradient><linearGradient id="m" x2="0" y2="1"><stop stop-color="#ffe7bf"/><stop offset="1" stop-color="#eeb394"/></linearGradient><linearGradient id="e" x2="0" y2="1"><stop stop-color="#2b244f"/><stop offset="1" stop-color="#60b8ed"/></linearGradient></defs>
+<g stroke="#3a2850" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M144 173c33 18 62-6 53-30-6-15-23-11-24 1-1 8 9 11 13 5 2 13-17 21-35 9" fill="url(#f)"/>
+<path d="M70 152q40-23 82 0l9 37q-36 16-102 0Z" fill="url(#s)"/>
+<path d="M83 178q16 8 12 20-2 9-24 8-19 0-17-12 1-11 29-16Zm53 0q-16 8-12 20 2 9 24 8 19 0 17-12-1-11-29-16Z" fill="url(#f)"/>
+<path d="M71 146q-20-5-31 13-7 14 11 17 17 3 24-14m74-16q20-5 31 13 7 14-11 17-17 3-24-14" fill="url(#m)"/>
+<path d="M81 150q23 14 55 0l-4 13-18 8 25 12-13 8-26-17-13-6Z" fill="#e5f8ff" stroke-width="3"/>
+<circle cx="47" cy="94" r="25" fill="url(#f)"/><circle cx="173" cy="94" r="25" fill="url(#f)"/>
+<circle cx="45" cy="96" r="15" fill="#efaa9f" stroke-width="3"/><circle cx="175" cy="96" r="15" fill="#efaa9f" stroke-width="3"/>
+<path d="M43 96q0-40 43-53-6-15 2-23 11 13 21 12 10-15 30-15-8 8-7 20 41 7 45 52 7 66-65 69-68-2-69-62Z" fill="url(#f)"/>
+<path d="M110 78c-25-32-57-11-56 17-16 34 17 55 56 55s72-21 56-55c1-28-31-49-56-17Z" fill="url(#m)" stroke-width="3.5"/>
+<path d="M61 57q48-23 100 0l7 14q-58-19-114 1Z" fill="url(#s)" stroke-width="3"/><path d="m109 49 15 5-3 11-23-1-3-10Z" fill="#e3f9ff" stroke-width="2.6"/>
+<path d="M64 89q12-12 25-4m41 0q13-8 25 4" fill="none" stroke-width="3.5"/>
+<ellipse cx="79" cy="101" rx="11" ry="15" fill="url(#e)" stroke-width="3"/><ellipse cx="141" cy="101" rx="11" ry="15" fill="url(#e)" stroke-width="3"/>
+<path d="M105 113q5-3 10 0m-20 8q14 8 33-4-2 21-18 19-11-1-15-15Z" fill="#69374e" stroke-width="2.8"/><path d="M100 123q12 3 24-3l-4 6q-12 5-20 1Z" fill="#fff1dc" stroke="none"/>
+</g><g fill="#fff"><circle cx="76" cy="96" r="4.1"/><circle cx="138" cy="96" r="4.1"/><circle cx="82" cy="107" r="2"/><circle cx="144" cy="107" r="2"/></g><g fill="#ea7a87" opacity=".55"><ellipse cx="62" cy="117" rx="8" ry="4"/><ellipse cx="156" cy="117" rx="8" ry="4"/></g></svg>
