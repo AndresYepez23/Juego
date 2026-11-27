@@ -75,7 +75,7 @@ export class GameRoom extends DurableObject {
     if (connected.every(Boolean)) {
       state.disconnected = null;
       if (state.pick && (!state.game || (state.game.phase === 'result' && state.ready.every(Boolean)))) {
-        state.game = newRound(1, [0, 0], (state.game?.serial ?? 0) + 1);
+        state.game = newRound(1, [0, 0], (state.game?.serial ?? 0) + 1, state.pick);
         state.ready = [false, false];
       }
     } else if (state.game && state.game.phase !== 'result' && !state.disconnected) {
@@ -104,7 +104,7 @@ export class GameRoom extends DurableObject {
       const previous = this.state.game.phase;
       const now = Date.now();
       const active = this.inputs.map((input, i) => now - this.inputAt[i] < 800 ? input : idle());
-      this.state.game = advance(this.state.game, active);
+      this.state.game = advance(this.state.game, active, this.state.pick);
       const changed = previous !== this.state.game.phase;
       this.frame++;
       if (changed || this.frame % 30 === 0) this.save();

@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('arena');
 const ctx = canvas.getContext('2d');
+const stage = canvas.parentElement;
 const characters = {
   cat: { name: 'Gatita', image: new Image(), src: 'assets/gatita.svg', color: '#ff76cc' },
   monkey: { name: 'Miquito', image: new Image(), src: 'assets/miquito.svg', color: '#64cfff' }
@@ -24,7 +25,8 @@ const seatRows = [0, 1].map(i => {
 const hud = [0, 1].map(i => {
   const el = $('p' + i);
   return {
-    portrait: el.querySelector('img'), name: el.querySelector('strong'), health: el.querySelector('progress'),
+    portrait: el.querySelector('img'), name: el.querySelector('strong'), health: el.querySelector('progress'), hp: el.querySelector('.hp-count'),
+    special: $('energy' + i).previousElementSibling,
     wins: el.querySelector('.wins'), dots: el.querySelectorAll('.wins i'), energy: $('energy' + i)
   };
 });
@@ -152,6 +154,10 @@ function renderUI() {
     if (inMatch && touchLayout.matches) window.scrollTo(0, 0);
   }
   $('overlay').hidden = inMatch;
+  if (inMatch && game) {
+    const pan = 3 * Math.sin(game.tick / 520);
+    stage.style.setProperty('--arena-pan', pan.toFixed(2) + '%');
+  }
   $('menu').hidden = Boolean(room);
   $('lobby').hidden = !room || Boolean(game);
   $('result').hidden = !finished;
@@ -164,7 +170,13 @@ function renderUI() {
     const player = game?.fighters[side], stat = hud[side], character = characters[picks[side]];
     if (stat.portrait.getAttribute('src') !== character.src) stat.portrait.src = character.src;
     setText(stat.name, character.name);
-    stat.health.value = player?.hp ?? 5;
+    const maxHp = game ? game.maxHp ?? 5 : 100;
+    stat.health.max = maxHp;
+    stat.health.value = player?.hp ?? maxHp;
+    setText(stat.hp, stat.health.value + '/' + maxHp);
+    const power = picks[side] === 'monkey' ? 'TURBO' : 'RAYO';
+    const countdown = player?.boost ? ' · ' + Math.ceil(player.boost / 30) + ' s' : player?.charge ? ' · CARGANDO' : '';
+    setText(stat.special, power + ' P' + (side + 1) + countdown);
     stat.energy.value = Math.floor(player?.energy ?? 0);
     stat.energy.classList.toggle('charged', stat.energy.value === 100);
     const wins = game?.wins[side] ?? 0;
@@ -172,7 +184,7 @@ function renderUI() {
     stat.dots.forEach((dot, i) => dot.classList.toggle('filled', wins > i));
   }
   setText($('round'), 'RONDA ' + (game?.round ?? 1));
-  setText($('time'), String(Math.ceil(game?.seconds ?? 60)).padStart(2, '0'));
+  setText($('time'), String(Math.ceil(game?.seconds ?? 100)).padStart(2, '0'));
   if (!room) return;
   if (!game) {
     setText($('roomCode'), room.code);
@@ -202,9 +214,17 @@ function updatePacket(next) {
   const before = packet?.game, game = next.game;
   if (before?.serial === game?.serial && game) {
     game.fighters.forEach((p, i) => {
-      if (p.attack !== before.fighters[i].attack) {
+      const last = before.fighters[i];
+      if (p.specialUsed && p.specialUsed !== last.specialUsed) {
+        if (p.boost) sound(220, .28, 880, 'square');
+        else sound(90, .65, 1050, 'sine');
+      }
+      if (p.attack !== last.attack) {
         poses[i].attack = performance.now();
-        sound(i ? 590 : 735, .16, i ? 75 : 140);
+        if (p.firedBeam) {
+          sound(520, .48, 76, 'sawtooth');
+          sound(1050, .34, 125, 'sine');
+        } else sound(650, .14, 140);
       }
       if (p.hurt !== before.fighters[i].hurt) {
         poses[i].hurt = performance.now();
@@ -365,8 +385,8 @@ function drawFighter(p, character, i, direction, now, winner) {
   const dt = now - poses[i].attack, hit = now - poses[i].hurt;
   const moving = p.moving ? 3.5 : 1.5;
   const bob = reduced.matches ? 0 : winner === i ? Math.abs(Math.sin(now / 150)) * 15 : Math.sin(now / (p.moving ? 58 : 270) + i) * moving;
-  ellipse(p.x, p.y + 8, 43, 8, '#2a17465c');
-  ellipse(p.x, p.y + 7, 34, 3, character.color + '88');
+  ellipse(p.x, p.y + 8, 37, 7, '#2a17465c');
+  ellipse(p.x, p.y + 7, 29, 3, character.color + '88');
   ctx.save();
   ctx.translate(p.x, p.y - bob);
   ctx.scale(direction, 1);
@@ -381,8 +401,30 @@ function drawFighter(p, character, i, direction, now, winner) {
     ctx.rotate(-.22);
     ctx.globalAlpha = .72;
   }
-  ctx.drawImage(character.image, -69, -126, 138, 138);
+  if (p.boost) {
+    for (let i = 0; i < 3; i++) ellipse(-45 - i * 8, -24 - i * 11, 14, 2, '#ffe68c99');
+  }
+  ctx.drawImage(character.image, -57, -104, 114, 114);
+  if (p.charge) {
+    ctx.shadowColor = '#8be6ff';
+    ctx.shadowBlur = 18;
+    ellipse(30, -31, 7 + (20 - p.charge) * .55, 9, '#d9f8ff');
+    spark(30, -31, 13, '#fff', reduced.matches ? 0 : now / 110);
+  }
   ctx.restore();
+  if (hit < 420 && p.damage) {
+    ctx.save();
+    ctx.font = '900 22px system-ui';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#401829';
+    ctx.fillStyle = p.damage >= 20 ? '#fff2a7' : '#ffabcd';
+    ctx.globalAlpha = Math.min(1, (420 - hit) / 120);
+    const y = p.y - 107 - (reduced.matches ? 0 : hit * .06);
+    ctx.strokeText('-' + p.damage, p.x, y);
+    ctx.fillText('-' + p.damage, p.x, y);
+    ctx.restore();
+  }
   if (hit < 300) {
     ctx.save();
     ctx.globalAlpha = 1 - hit / 300;
@@ -409,6 +451,25 @@ function drawFrame(now) {
     const x = (i * 103 + now * .012) % W, y = (96 + i * 73 - now * .009 % 350 + 360) % H;
     ellipse(x, y, 1.15, 1.15, '#fff4ffaa');
   }
+  if (game?.maxHp) {
+    const offset = game.tick * .58;
+    ctx.fillStyle = '#c6ebff52';
+    for (let i = 0; i < 10; i++) {
+      const x = (i * 80 + offset) % 800 - 40;
+      ctx.fillRect(x, 351, 44, 2);
+    }
+  }
+  for (const obstacle of game?.obstacles ?? []) {
+    const { x, y, r } = obstacle;
+    ellipse(x, y + 4, r + 7, 7, '#29163b77');
+    ctx.fillStyle = '#35304f';
+    ctx.fillRect(x - r, y - 24, r * 2, 25);
+    ctx.strokeStyle = '#c6adff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - r, y - 24, r * 2, 25);
+    ctx.fillStyle = '#ffc982';
+    ctx.fillRect(x - r + 5, y - 17, r * 2 - 10, 4);
+  }
   for (const drop of game?.drops ?? []) {
     const y = drop.y - (reduced.matches ? 13 : 13 + Math.sin(now / 160) * 3);
     ellipse(drop.x, drop.y + 6, 14, 4, '#3b24536b');
@@ -421,21 +482,33 @@ function drawFrame(now) {
   }
   for (const shot of game?.shots ?? []) {
     const x = shot.x - shot.vx * (1 - alpha) * 1.7, y = shot.y - shot.vy * (1 - alpha) * 1.7;
-    const unit = shot.special ? 1.7 : 1;
     const color = characters[rosterNow[shot.owner]].color;
     ctx.save();
-    ctx.translate(x, y - 38);
+    ctx.translate(x, y - 30);
     ctx.rotate(Math.atan2(shot.vy, shot.vx));
-    ctx.scale(unit, unit);
     ctx.shadowColor = color;
     ctx.shadowBlur = 14;
-    ellipse(-8, 0, 17, 6, color);
-    if (rosterNow[shot.owner] === 'cat') {
+    if (shot.special) {
+      ctx.shadowColor = '#82dfff';
+      ellipse(-32, 0, 59, 15, '#55abffb8');
+      ellipse(-26, 0, 49, 8, '#ccf6ff');
+      ellipse(4, 0, 18, 13, '#f4feff');
+    } else if (rosterNow[shot.owner] === 'cat') {
+      ellipse(-8, 0, 17, 6, color);
       spark(2, 0, 11, '#fff9fc', now / 190);
     } else {
-      ellipse(1, 0, 9, 7, '#eefbff');
-      ellipse(1, 0, 5, 4, color);
-      ellipse(-15, -7, 4, 3, '#eefbff');
+      ctx.rotate(Math.sin(now / 95) * .6);
+      ctx.shadowColor = '#ffdc62';
+      ctx.fillStyle = '#ffe06d';
+      ctx.strokeStyle = '#795024';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-13, -8);
+      ctx.quadraticCurveTo(-4, 5, 13, -3);
+      ctx.quadraticCurveTo(9, 11, -6, 8);
+      ctx.quadraticCurveTo(-14, 4, -13, -8);
+      ctx.fill();
+      ctx.stroke();
     }
     ctx.restore();
   }
